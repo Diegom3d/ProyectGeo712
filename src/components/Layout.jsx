@@ -10,9 +10,18 @@ export function ProtectedRoute() {
   return <Outlet />;
 }
 
+export function AdminRoute() {
+  const { user } = useAuth();
+  if (user?.rol !== 'admin') {
+    return <Navigate to="/mapa" replace />;
+  }
+  return <Outlet />;
+}
+
 export function AppLayout() {
   const { user, authMode, logout } = useAuth();
   const navigate = useNavigate();
+  const isAdmin = user?.rol === 'admin';
 
   const handleLogout = () => {
     logout();
@@ -44,10 +53,12 @@ export function AppLayout() {
             <Map size={16} />
             Mapa y Estaciones
           </NavLink>
-          <NavLink to="/gestion" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            <Layers size={16} />
-            Gestión (CRUD)
-          </NavLink>
+          {isAdmin && (
+            <NavLink to="/gestion" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              <Layers size={16} />
+              Gestión
+            </NavLink>
+          )}
         </nav>
 
         <div className="topbar-user">
